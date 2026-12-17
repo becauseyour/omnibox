@@ -14,9 +14,6 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
-      - name: Install crane
-        uses: imjasonh/setup-crane@v0.4
-
       - name: Login to GHCR
         uses: docker/login-action@v3
         with:
@@ -24,11 +21,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Copy latest
+      - name: Mirror latest + stable
         run: |
-          crane copy docker.io/lampon/omnibox:latest ghcr.io/${{ github.repository_owner }}/omnibox:latest
-          crane copy docker.io/lampon/omnibox:latest ghcr.io/${{ github.repository_owner }}/omnibox:stable
+          set -e
+          docker pull docker.io/lampon/omnibox:latest
+          docker tag docker.io/lampon/omnibox:latest ghcr.io/${{ github.repository_owner }}/omnibox:latest
+          docker tag docker.io/lampon/omnibox:latest ghcr.io/${{ github.repository_owner }}/omnibox:stable
+          docker push ghcr.io/${{ github.repository_owner }}/omnibox:latest
+          docker push ghcr.io/${{ github.repository_owner }}/omnibox:stable
 
-      - name: Copy beta
+      - name: Mirror beta
         run: |
-          crane copy docker.io/lampon/omnibox:beta ghcr.io/${{ github.repository_owner }}/omnibox:beta
+          set -e
+          docker pull docker.io/lampon/omnibox:beta
+          docker tag docker.io/lampon/omnibox:beta ghcr.io/${{ github.repository_owner }}/omnibox:beta
+          docker push ghcr.io/${{ github.repository_owner }}/omnibox:beta
